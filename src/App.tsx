@@ -14,7 +14,9 @@ import PracticeMode from './components/PracticeMode'
 import SongEditor from './components/SongEditor'
 import ChordExplorer from './components/ChordExplorer'
 import LandscapeSuggestion from './components/LandscapeSuggestion'
+import MobileLayout from './components/mobile/MobileLayout'
 import { useAutoFullscreen } from './hooks/useAutoFullscreen'
+import { useIsPhoneLandscape } from './hooks/useIsMobile'
 import { computeFretboard, BASS_TUNING, GUITAR_TUNING } from './data/notes'
 import { getAllScales, BUILT_IN_SCALES, CHROMATIC_SCALE } from './data/scales'
 import { scaleRepository } from './data/storage'
@@ -42,6 +44,7 @@ const TOTAL_FRETS = 24
 
 export default function App() {
   useAutoFullscreen()
+  const isPhoneLandscape = useIsPhoneLandscape()
   const [root, setRoot]             = useState<NoteName>(DEFAULT_ROOT)
   const [selectedScale, setScale]   = useState<Scale>(DEFAULT_SCALE)
   const [labelMode, setLabelMode]   = useState<LabelMode>('note')
@@ -141,6 +144,69 @@ export default function App() {
         </div>
         <p className="text-gray-500 text-sm">Servidor apagado. Podés cerrar esta ventana.</p>
       </div>
+    )
+  }
+
+  const overlays = (
+    <>
+      <PracticeMode visible={practiceOpen} onClose={() => setPracticeOpen(false)} />
+      {!IS_NATIVE && (
+        <AnimatePresence>
+          {songsOpen && (
+            <SongEditor
+              key="song-editor"
+              origin={songsOrigin}
+              onClose={() => setSongsOpen(false)}
+              tuning={currentTuning}
+            />
+          )}
+        </AnimatePresence>
+      )}
+      <ChordExplorer
+        visible={chordsOpen}
+        onClose={() => setChordsOpen(false)}
+        tuning={currentTuning}
+        totalFrets={TOTAL_FRETS}
+        mode={instrument === 'piano' ? 'piano' : 'guitar'}
+      />
+
+    </>
+  )
+
+  if (isPhoneLandscape) {
+    return (
+      <>
+        <MobileLayout
+          root={root}
+          onRootChange={setRoot}
+          selectedScale={selectedScale}
+          onScaleChange={setScale}
+          allScales={allScales}
+          onSaveScale={handleSaveCustomScale}
+          onDeleteScale={handleDeleteCustomScale}
+          labelMode={labelMode}
+          onLabelChange={setLabelMode}
+          chordFilter={chordFilter}
+          onChordFilterChange={setChordFilter}
+          showAllNotes={showAllNotes}
+          onToggleAll={() => setShowAllNotes(v => !v)}
+          instrument={instrument}
+          onInstrumentChange={setInstrument}
+          fretboardNotes={fretboardNotes}
+          totalFrets={TOTAL_FRETS}
+          tuning={currentTuning}
+          isStandardTuning={isStandardTuning}
+          onStringTuningChange={handleStringTuningChange}
+          onResetTuning={handleResetTuning}
+          syncCircle={syncCircle}
+          onSyncChange={setSyncCircle}
+          onOpenChords={() => setChordsOpen(true)}
+          onOpenPractice={() => setPracticeOpen(true)}
+          onOpenSongs={origin => { setSongsOrigin(origin); setSongsOpen(true) }}
+          songsAvailable={!IS_NATIVE}
+        />
+        {overlays}
+      </>
     )
   }
 
@@ -366,27 +432,7 @@ export default function App() {
         </main>
       </div>
 
-      {/* Overlays */}
-      <PracticeMode visible={practiceOpen} onClose={() => setPracticeOpen(false)} />
-      {!IS_NATIVE && (
-        <AnimatePresence>
-          {songsOpen && (
-            <SongEditor
-              key="song-editor"
-              origin={songsOrigin}
-              onClose={() => setSongsOpen(false)}
-              tuning={currentTuning}
-            />
-          )}
-        </AnimatePresence>
-      )}
-      <ChordExplorer
-        visible={chordsOpen}
-        onClose={() => setChordsOpen(false)}
-        tuning={currentTuning}
-        totalFrets={TOTAL_FRETS}
-        mode={instrument === 'piano' ? 'piano' : 'guitar'}
-      />
+      {overlays}
 
       {/* Footer */}
       <footer className="flex-shrink-0 amp-chassis border-t border-gray-800 px-4 py-2 flex flex-wrap items-center justify-end gap-3">

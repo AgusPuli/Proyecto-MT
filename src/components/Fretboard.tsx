@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BASS_TUNING, GUITAR_TUNING, CHROMATIC_NOTES, getNoteAtFret, NOTE_TO_SOLFEGE } from '../data/notes'
+import { BASS_TUNING, GUITAR_TUNING, CHROMATIC_NOTES, getNoteAtFret } from '../data/notes'
+import { getNoteLabel } from '../data/labels'
 import type { FretNote, LabelMode, NoteName, InstrumentType, Scale } from '../types'
 
 interface FretboardProps {
@@ -15,6 +16,10 @@ interface FretboardProps {
   onFretClick: (string: number, fret: number, note: NoteName) => void
   onStringTuningChange?: (stringIdx: number, newNote: NoteName) => void
   onResetTuning?: () => void
+  /** Zoom inicial (1 = tamaño de escritorio). El layout móvil arranca más chico. */
+  initialZoom?: number
+  /** Oculta el resumen raíz + escala + intervalos (el layout móvil ya lo muestra aparte). */
+  hideScaleInfo?: boolean
 }
 
 // Fret markers per real guitar/bass convention
@@ -71,17 +76,6 @@ function getFretWidth(fret: number): number {
   return Math.max(28, Math.round(90 * Math.pow(2, -(fret - 1) / 12)))
 }
 
-function getLabel(note: FretNote, mode: LabelMode): string {
-  switch (mode) {
-    case 'note':     return note.note
-    case 'solfege':  return NOTE_TO_SOLFEGE[note.note]
-    case 'cifnum':   return `${note.note}-${note.interval}`
-    case 'interval': return note.interval
-    case 'degree':   return note.degree
-    case 'finger':   return String(note.finger)
-  }
-}
-
 export default function Fretboard({
   notes,
   labelMode,
@@ -94,8 +88,10 @@ export default function Fretboard({
   onFretClick,
   onStringTuningChange,
   onResetTuning,
+  initialZoom = 1.0,
+  hideScaleInfo = false,
 }: FretboardProps) {
-  const [zoom, setZoom] = useState(1.0)
+  const [zoom, setZoom] = useState(initialZoom)
   const [openDropdown, setOpenDropdown] = useState<number | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -171,7 +167,7 @@ export default function Fretboard({
       <div className="flex items-center gap-2 mb-2 pr-1 flex-wrap">
 
         {/* Scale info — root note + name + interval badges */}
-        {root && scale && (
+        {!hideScaleInfo && root && scale && (
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             <span className="text-sm font-bold text-amber-400 whitespace-nowrap">
               {root}&nbsp;{scale.name}
@@ -466,8 +462,12 @@ const NoteDot = memo(function NoteDot({
   dotSize: number
   zoom: number
 }) {
-  const label    = getLabel(note, labelMode)
-  const fontSize = Math.round((label.length <= 2 ? 14 : label.length === 3 ? 12 : 10) * zoom)
+  const label    = getNoteLabel(note, labelMode)
+  // Piso de 9px para que Cif-Num siga leyéndose con el zoom chico del celular.
+  const fontSize = Math.max(
+    Math.round((label.length <= 2 ? 14 : label.length === 3 ? 12 : 10) * zoom),
+    Math.min(9, Math.round(dotSize * 0.4)),
+  )
   return (
     <span
       className={`fretboard-note-dot relative z-10 flex items-center justify-center rounded-full font-bold leading-none
@@ -475,7 +475,7 @@ const NoteDot = memo(function NoteDot({
           ? 'bg-amber-400 text-amber-950 shadow-md shadow-amber-900/60 ring-2 ring-amber-300/40'
           : 'bg-teal-500 text-gray-950 shadow-sm shadow-teal-900/40'
         }`}
-      style={{ width: dotSize, height: dotSize, fontSize }}
+      style={{ minWidth: dotSize, height: dotSize, fontSize, padding: '0 3px', whiteSpace: 'nowrap', flexShrink: 0 }}
     >
       {label}
     </span>

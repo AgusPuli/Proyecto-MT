@@ -38,7 +38,7 @@ export const ALL_INTERVALS: IntervalName[] = [
   '1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7',
 ]
 
-const DEGREE_MAP: Record<IntervalName, string> = {
+export const DEGREE_MAP: Record<IntervalName, string> = {
   '1':  'I',
   'b2': 'bII',
   '2':  'II',

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { NOTE_TO_SOLFEGE } from '../data/notes'
+import { getPianoLabel } from '../data/labels'
 import type { FretNote, LabelMode, NoteName } from '../types'
 
 interface PianoProps {
   notes: FretNote[]
   labelMode: LabelMode
   onNoteClick: (note: NoteName) => void
+  /** Octavas visibles al inicio (por defecto 4; el layout móvil usa menos para teclas más anchas). */
+  initialOctaves?: number
 }
 
 // ─── Rango del teclado ────────────────────────────────────────────────────────
@@ -87,9 +89,9 @@ function blackGrad(hov: boolean) {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export default function Piano({ notes, labelMode, onNoteClick }: PianoProps) {
+export default function Piano({ notes, labelMode, onNoteClick, initialOctaves = DEF_OCTAVES }: PianoProps) {
   const [hovered,  setHovered]  = useState<string | null>(null)
-  const [octaves,  setOctaves]  = useState(DEF_OCTAVES)
+  const [octaves,  setOctaves]  = useState(initialOctaves)
   const [zoom,     setZoom]     = useState(1)
   const [avail,    setAvail]    = useState(900)   // ancho útil del panel
   const containerRef            = useRef<HTMLDivElement>(null)
@@ -145,16 +147,7 @@ export default function Piano({ notes, labelMode, onNoteClick }: PianoProps) {
     return m
   }, [notes])
 
-  function getLabel(note: NoteName, fd?: FretNote): string {
-    if (!fd) return labelMode === 'solfege' ? NOTE_TO_SOLFEGE[note] : note
-    switch (labelMode) {
-      case 'solfege':  return NOTE_TO_SOLFEGE[note]
-      case 'cifnum':   return `${note}-${fd.interval}`
-      case 'interval': return fd.interval
-      case 'degree':   return fd.degree
-      default:         return note
-    }
-  }
+  const getLabel = (note: NoteName, fd?: FretNote) => getPianoLabel(note, fd, labelMode)
 
   return (
     <div className="select-none flex flex-col gap-3" ref={containerRef}>
@@ -259,7 +252,7 @@ export default function Piano({ notes, labelMode, onNoteClick }: PianoProps) {
                       background: acc.solid,
                       color: acc.ink,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: wFontSize, fontWeight: 800, letterSpacing: '0.02em',
+                      fontSize: wFontSize, fontWeight: 800, letterSpacing: '0.02em', whiteSpace: 'nowrap',
                       boxShadow: isRoot
                         ? '0 0 0 2px rgba(255,255,255,0.85), 0 0 12px rgba(59,130,246,0.75)'
                         : '0 1px 3px rgba(0,0,0,0.35)',
@@ -345,7 +338,7 @@ export default function Piano({ notes, labelMode, onNoteClick }: PianoProps) {
                       background: acc.solid,
                       color: acc.ink,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: bFontSize + 1, fontWeight: 800, lineHeight: 1,
+                      fontSize: bFontSize + 1, fontWeight: 800, lineHeight: 1, whiteSpace: 'nowrap',
                       boxShadow: isRoot
                         ? '0 0 0 2px rgba(255,255,255,0.75), 0 0 12px rgba(59,130,246,0.8)'
                         : '0 1px 4px rgba(0,0,0,0.6)',

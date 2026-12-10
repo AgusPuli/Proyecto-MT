@@ -38,3 +38,26 @@ export function useIsPortrait(): boolean {
 
   return isPortrait
 }
+
+/**
+ * Celular en horizontal: apaisado y de poca altura. Es el único caso donde se
+ * usa el layout móvil (riel lateral + paneles); en portrait y en pantallas
+ * grandes se mantiene el layout de escritorio.
+ */
+export const PHONE_LANDSCAPE_QUERY = '(orientation: landscape) and (max-height: 500px)'
+
+export function useIsPhoneLandscape(): boolean {
+  const [match, setMatch] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(PHONE_LANDSCAPE_QUERY).matches,
+  )
+
+  useEffect(() => {
+    const mql = window.matchMedia(PHONE_LANDSCAPE_QUERY)
+    const update = () => setMatch(mql.matches)
+    update()
+    mql.addEventListener('change', update)
+    return () => mql.removeEventListener('change', update)
+  }, [])
+
+  return match
+}
