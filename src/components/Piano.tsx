@@ -149,6 +149,7 @@ export default function Piano({ notes, labelMode, onNoteClick }: PianoProps) {
     if (!fd) return labelMode === 'solfege' ? NOTE_TO_SOLFEGE[note] : note
     switch (labelMode) {
       case 'solfege':  return NOTE_TO_SOLFEGE[note]
+      case 'cifnum':   return `${note}-${fd.interval}`
       case 'interval': return fd.interval
       case 'degree':   return fd.degree
       default:         return note

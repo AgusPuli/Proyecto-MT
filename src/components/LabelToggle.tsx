@@ -8,6 +8,7 @@ interface LabelToggleProps {
 const MODES: { key: LabelMode; label: string }[] = [
   { key: 'note',     label: 'Note'    },
   { key: 'solfege',  label: 'Do-Re-Mi'},
+  { key: 'cifnum',   label: 'Cif-Num' },
   { key: 'interval', label: 'Interval'},
   { key: 'degree',   label: 'Degree'  },
 ]

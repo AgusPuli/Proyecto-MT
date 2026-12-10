@@ -75,6 +75,7 @@ function getLabel(note: FretNote, mode: LabelMode): string {
   switch (mode) {
     case 'note':     return note.note
     case 'solfege':  return NOTE_TO_SOLFEGE[note.note]
+    case 'cifnum':   return `${note.note}-${note.interval}`
     case 'interval': return note.interval
     case 'degree':   return note.degree
     case 'finger':   return String(note.finger)

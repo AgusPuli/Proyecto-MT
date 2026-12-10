@@ -2,7 +2,7 @@ export type NoteName = 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#' |
 
 export type IntervalName = '1' | 'b2' | '2' | 'b3' | '3' | '4' | '#4' | '5' | 'b6' | '6' | 'b7' | '7'
 
-export type LabelMode = 'note' | 'solfege' | 'interval' | 'finger' | 'degree'
+export type LabelMode = 'note' | 'solfege' | 'cifnum' | 'interval' | 'finger' | 'degree'
 
 export type InstrumentType = 'bass' | 'guitar' | 'piano'
 
